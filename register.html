@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - TrustLens AI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="login-container">
+
+    <h2>TrustLens AI</h2>
+
+    <h3>Student Registration</h3>
+
+    <form id="registerForm">
+
+        <input type="text" id="full_name" placeholder="Full Name" required>
+
+        <input type="email" id="email" placeholder="Email Address" required>
+
+        <input type="tel" id="phone" placeholder="Phone Number" required>
+
+        <input type="password" id="password" placeholder="Create Password" required>
+
+        
+        <button type="submit">
+            Register
+        </button>
+
+    </form>
+
+    <p>
+        Already have an account?
+        <a href="login.html">Login</a>
+    </p>
+
+</div>
+
+<script>
+
+document.getElementById("registerForm").addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const password=document.getElementById("password").value;
+    const confirm=document.getElementById("confirm_password").value;
+
+    if(password!==confirm){
+        alert("Passwords do not match");
+        return;
+    }
+
+    const response=await fetch("http://127.0.0.1:5000/register",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+
+            full_name:document.getElementById("full_name").value,
+            email:document.getElementById("email").value,
+            phone:document.getElementById("phone").value,
+            password:password
+
+        })
+
+    });
+
+    const result=await response.json();
+
+    alert(result.message);
+
+});
+
+</script>
+
+</body>
+</html>

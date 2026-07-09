@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Profile</title>
+
+<style>
+
+body{
+    font-family:Arial;
+    background:#f4f4f4;
+    margin:0;
+}
+
+header{
+    background:#003366;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+.card{
+    width:500px;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px gray;
+}
+
+p{
+    font-size:18px;
+}
+
+button{
+    background:#003366;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>TrustLens AI</h1>
+
+<h2>Student Profile</h2>
+
+</header>
+
+<div class="card">
+
+<p><b>Email :</b> <span id="email"></span></p>
+
+<p><b>Trust Score :</b> <span id="score"></span></p>
+
+<p><b>Certificates :</b> <span id="certificates"></span></p>
+
+<p><b>Skills :</b></p>
+
+<ul id="skills"></ul>
+
+<button onclick="history.back()">
+Back
+</button>
+
+</div>
+
+<script>
+
+document.getElementById("email").innerHTML =
+localStorage.getItem("email");
+
+fetch("http://127.0.0.1:5000/trust_score")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+document.getElementById("score").innerHTML =
+data.trust_score+"/100";
+
+document.getElementById("certificates").innerHTML =
+data.certificates;
+
+let skillList="";
+
+data.skills_found.forEach(skill=>{
+
+skillList+="<li>"+skill+"</li>";
+
+});
+
+document.getElementById("skills").innerHTML=skillList;
+
+});
+
+</script>
+
+</body>
+</html>

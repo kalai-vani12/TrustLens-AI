@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Admin Dashboard</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+}
+
+header{
+    background:#003366;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    margin-top:30px;
+}
+
+.cards{
+    display:flex;
+    justify-content:space-around;
+    flex-wrap:wrap;
+    margin-bottom:30px;
+}
+
+.card{
+    width:250px;
+    background:white;
+    border-radius:10px;
+    padding:20px;
+    text-align:center;
+    box-shadow:0px 0px 10px gray;
+    margin:10px;
+}
+
+.card h2{
+    color:#003366;
+    margin:0;
+}
+
+.card p{
+    font-size:30px;
+    font-weight:bold;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:12px;
+    text-align:left;
+}
+
+th{
+    background:#003366;
+    color:white;
+}
+
+tr:nth-child(even){
+    background:#f9f9f9;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>TrustLens AI</h1>
+
+<h2>Admin Dashboard</h2>
+
+</header>
+
+<div class="container">
+
+<div class="cards">
+
+<div class="card">
+<h2>Total Students</h2>
+<p id="students">0</p>
+</div>
+
+<div class="card">
+<h2>Total Resumes</h2>
+<p id="resumes">0</p>
+</div>
+
+<div class="card">
+<h2>Total Certificates</h2>
+<p id="certificates">0</p>
+</div>
+
+</div>
+
+<h2>Registered Students</h2>
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+<th>Email</th>
+<th>Resume</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tableBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+async function loadDashboard(){
+
+    // Statistics
+    const statsResponse = await fetch("http://127.0.0.1:5000/admin_stats");
+
+    const stats = await statsResponse.json();
+
+    document.getElementById("students").innerHTML = stats.students;
+    document.getElementById("resumes").innerHTML = stats.resumes;
+    document.getElementById("certificates").innerHTML = stats.certificates;
+
+    // Student List
+    const studentResponse = await fetch("http://127.0.0.1:5000/recruiter");
+
+    const students = await studentResponse.json();
+
+    let rows = "";
+
+    students.forEach(student=>{
+
+        rows += `
+        <tr>
+            <td>${student.name}</td>
+            <td>${student.email}</td>
+            <td>${student.resume ?? "Not Uploaded"}</td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("tableBody").innerHTML = rows;
+
+}
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>

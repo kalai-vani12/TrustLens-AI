@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Recruiter Dashboard</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+}
+
+header{
+    background:#003366;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+.container{
+    width:90%;
+    margin:auto;
+    margin-top:30px;
+}
+
+input{
+    width:300px;
+    padding:10px;
+    margin-bottom:20px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:12px;
+    text-align:left;
+}
+
+th{
+    background:#003366;
+    color:white;
+}
+
+tr:nth-child(even){
+    background:#f9f9f9;
+}
+
+button{
+    background:#003366;
+    color:white;
+    border:none;
+    padding:8px 15px;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#0055aa;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>TrustLens AI</h1>
+
+<h3>Recruiter Dashboard</h3>
+
+</header>
+
+<div class="container">
+
+<input
+type="text"
+id="search"
+placeholder="Search Student..."
+onkeyup="searchStudent()">
+
+<table id="studentTable">
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+<th>Email</th>
+<th>Resume</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="tableBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+async function loadStudents(){
+
+    const response = await fetch("http://127.0.0.1:5000/recruiter");
+
+    const students = await response.json();
+
+    let rows = "";
+
+    students.forEach(student=>{
+
+        rows += `
+        <tr>
+
+            <td>${student.name}</td>
+
+            <td>${student.email}</td>
+
+            <td>${student.resume}</td>
+
+            <td>
+                <button onclick="downloadResume('${student.resume}')">
+                    Download
+                </button>
+            </td>
+
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("tableBody").innerHTML = rows;
+
+}
+
+loadStudents();
+
+function searchStudent(){
+
+    let input=document.getElementById("search").value.toLowerCase();
+
+    let table=document.getElementById("tableBody");
+
+    let tr=table.getElementsByTagName("tr");
+
+    for(let i=0;i<tr.length;i++){
+
+        let td=tr[i].getElementsByTagName("td")[0];
+
+        if(td){
+
+            let value=td.textContent.toLowerCase();
+
+            if(value.indexOf(input)>-1){
+
+                tr[i].style.display="";
+
+            }
+
+            else{
+
+                tr[i].style.display="none";
+
+            }
+
+        }
+
+    }
+
+}
+
+function downloadResume(fileName){
+
+    window.open("http://127.0.0.1:5000/download_resume/"+fileName);
+
+}
+
+</script>
+
+</body>
+
+</html>

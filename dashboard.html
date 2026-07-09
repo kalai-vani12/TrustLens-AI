@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f4f4f4;
+}
+
+header{
+    background:#003366;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+.dashboard{
+    width:80%;
+    margin:auto;
+    margin-top:30px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:10px;
+    box-shadow:0px 0px 10px gray;
+}
+
+.btn{
+    background:#003366;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:5px;
+    cursor:pointer;
+    margin:10px 5px;
+}
+
+.btn:hover{
+    background:#0055aa;
+}
+
+input[type=file]{
+    margin-top:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>TrustLens AI</h1>
+
+<p>Student Dashboard</p>
+
+</header>
+
+<div class="dashboard">
+
+<div class="card">
+
+<h2>Welcome Student</h2>
+
+<p>You have successfully logged into TrustLens AI.</p>
+
+</div>
+
+<div class="card">
+
+<h2>Resume Upload</h2>
+
+<input type="file" id="resumeFile" accept=".pdf">
+
+<br><br>
+
+<button class="btn" onclick="uploadResume()">
+Upload Resume
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>Certificate Upload</h2>
+
+<input type="file" id="certificateFile" accept=".pdf,.jpg,.jpeg,.png">
+
+<br><br>
+
+<button class="btn" onclick="uploadCertificate()">
+Upload Certificate
+</button>
+
+</div>
+
+<div class="card">
+
+<h2>Trust Score</h2>
+
+<button class="btn" onclick="viewTrustScore()">
+View Trust Score
+</button>
+
+</div>
+
+<div class="card">
+
+<button class="btn" onclick="logout()">
+Logout
+</button>
+
+<button class="btn" onclick="window.location.href='profile.html'">
+My Profile
+</button>
+<button class="btn" onclick="viewSuggestions()">
+AI Resume Suggestions
+</button>
+<button class="btn" onclick="verifyCertificate()">
+Verify Certificate
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+// Resume Upload
+
+async function uploadResume(){
+
+    const file=document.getElementById("resumeFile").files[0];
+
+    if(!file){
+        alert("Please select Resume");
+        return;
+    }
+
+    const formData=new FormData();
+
+    formData.append("resume",file);
+
+    const email=localStorage.getItem("email");
+
+    formData.append("email",email);
+
+    const response=await fetch("http://127.0.0.1:5000/upload_resume",{
+
+        method:"POST",
+
+        body:formData
+
+    });
+
+    const result=await response.json();
+
+    alert(result.message);
+
+}
+
+
+// Certificate Upload
+
+async function uploadCertificate(){
+
+    const file=document.getElementById("certificateFile").files[0];
+
+    if(!file){
+        alert("Please select Certificate");
+        return;
+    }
+
+    const formData=new FormData();
+
+    formData.append("certificate",file);
+
+    const email=localStorage.getItem("email");
+
+    formData.append("email",email);
+
+    const response=await fetch("http://127.0.0.1:5000/upload_certificate",{
+
+        method:"POST",
+
+        body:formData
+
+    });
+
+    const result=await response.json();
+
+    alert(result.message);
+
+}
+
+
+// View Trust Score
+
+async function viewTrustScore() {
+
+    const response = await fetch("http://127.0.0.1:5000/trust_score");
+
+    const result = await response.json();
+
+    alert(
+        "Resume : " + result.resume +
+        "\n\nTrust Score : " + result.trust_score + "/100" +
+        "\n\nSkills Found : " + result.total_skills +
+        "\n\nDetected Skills:\n" +
+        result.skills_found.join("\n")
+    );
+}
+
+// Logout
+
+function logout(){
+
+    localStorage.clear();
+
+    window.location.href="login.html";
+
+}
+
+async function viewSuggestions(){
+
+    const response = await fetch("http://127.0.0.1:5000/resume_suggestions");
+
+    const result = await response.json();
+
+    alert(
+        "AI Resume Suggestions\n\n" +
+        result.suggestions.join("\n")
+    );
+
+}
+
+async function verifyCertificate(){
+
+    const response = await fetch("http://127.0.0.1:5000/verify_certificate");
+
+    const result = await response.json();
+
+    alert(
+        "Status : " + result.status +
+        "\n\nCertificate : " + (result.certificate || "None")
+    );
+
+}
+
+</script>
+
+</body>
+</html>
